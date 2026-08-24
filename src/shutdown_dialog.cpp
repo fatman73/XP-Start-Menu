@@ -1,5 +1,6 @@
 #include "shutdown_dialog.h"
 #include "theme_manager.h"
+#include "lang_manager.h"
 #include <powrprof.h>
 #pragma comment(lib, "powrprof.lib")
 
@@ -174,7 +175,7 @@ void ShutdownDialog::OnPaint(HDC hdc) {
     FontFamily ff(L"Tahoma");
     Font titleFont(&ff, 12, FontStyleBold, UnitPixel);
     SolidBrush whiteBrush(Color(255, 255, 255, 255));
-    g.DrawString(L"Wyłącz komputer", -1, &titleFont, PointF(14.0f, 13.0f), &whiteBrush);
+    g.DrawString(LangManager::Get().GetString(StringId::ShutdownTitle), -1, &titleFont, PointF(14.0f, 13.0f), &whiteBrush);
 
     // Windows XP Flag in top right
     ThemeManager::DrawWindowsXPFlag(g, (float)width - 45.0f, 10.0f, 26.0f);
@@ -196,9 +197,9 @@ void ShutdownDialog::OnPaint(HDC hdc) {
         const wchar_t* title;
     };
     BtnInfo btns[3] = {
-        { 0, 50.0f,  L"Stan wstrzymania" },
-        { 1, 175.0f, L"Wyłącz" },
-        { 2, 300.0f, L"Uruchom ponownie" }
+        { 0, 50.0f,  LangManager::Get().GetString(StringId::StandBy) },
+        { 1, 175.0f, LangManager::Get().GetString(StringId::TurnOff) },
+        { 2, 300.0f, LangManager::Get().GetString(StringId::Restart) }
     };
 
     Font btnFont(&ff, 11, FontStyleRegular, UnitPixel);
@@ -254,7 +255,7 @@ void ShutdownDialog::OnPaint(HDC hdc) {
     canFormat.SetAlignment(StringAlignmentCenter);
     canFormat.SetLineAlignment(StringAlignmentCenter);
     SolidBrush canTextBrush(Color(255, 0, 0, 0));
-    g.DrawString(L"Anuluj", -1, &btnFont, canRect, &canFormat, &canTextBrush);
+    g.DrawString(LangManager::Get().GetString(StringId::Cancel), -1, &btnFont, canRect, &canFormat, &canTextBrush);
 
     // Outer Dialog Border
     Pen outBorder(colors.outerBorder, 1.5f);

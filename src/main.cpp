@@ -8,6 +8,7 @@
 #include "taskbar_window.h"
 #include "app_scanner.h"
 #include "all_programs_menu.h"
+#include "lang_manager.h"
 
 #pragma comment(lib, "gdiplus.lib")
 #pragma comment(lib, "comctl32.lib")
@@ -24,6 +25,8 @@
 #define ID_TRAY_XP_TASKBAR 2009
 #define ID_TRAY_AUTOSTART 2010
 #define ID_TRAY_EXIT 2011
+#define ID_TRAY_LANG_PL 2012
+#define ID_TRAY_LANG_EN 2013
 
 #define TIMER_TASKBAR_CHECK 501
 
@@ -100,31 +103,38 @@ static void ToggleAutostart(bool enable) {
 
 void ShowGlobalContextMenu(HWND hWnd, POINT pt) {
     HMENU hMenu = CreatePopupMenu();
-    InsertMenuW(hMenu, 0, MF_BYPOSITION | MF_STRING | MF_DEFAULT, ID_TRAY_TOGGLE, L"Menu Start (Pokaż / Ukryj)");
+    InsertMenuW(hMenu, 0, MF_BYPOSITION | MF_STRING | MF_DEFAULT, ID_TRAY_TOGGLE, LangManager::Get().GetString(StringId::ToggleStartMenu));
     InsertMenuW(hMenu, 1, MF_BYPOSITION | MF_SEPARATOR, 0, NULL);
 
     HMENU hThemeMenu = CreatePopupMenu();
     XPTheme currentTheme = ThemeManager::Get().GetCurrentTheme();
-    InsertMenuW(hThemeMenu, 0, MF_BYPOSITION | MF_STRING | (currentTheme == XPTheme::LunaBlue ? MF_CHECKED : 0), ID_TRAY_THEME_LUNA, L"1. Windows XP Luna (Niebieski)");
-    InsertMenuW(hThemeMenu, 1, MF_BYPOSITION | MF_STRING | (currentTheme == XPTheme::LunaSilver ? MF_CHECKED : 0), ID_TRAY_THEME_SILVER, L"2. Windows XP Srebrny (Silver)");
-    InsertMenuW(hThemeMenu, 2, MF_BYPOSITION | MF_STRING | (currentTheme == XPTheme::LunaOlive ? MF_CHECKED : 0), ID_TRAY_THEME_OLIVE, L"3. Windows XP Oliwkowy (Olive Green)");
+    InsertMenuW(hThemeMenu, 0, MF_BYPOSITION | MF_STRING | (currentTheme == XPTheme::LunaBlue ? MF_CHECKED : 0), ID_TRAY_THEME_LUNA, L"1. Windows XP Luna (Blue)");
+    InsertMenuW(hThemeMenu, 1, MF_BYPOSITION | MF_STRING | (currentTheme == XPTheme::LunaSilver ? MF_CHECKED : 0), ID_TRAY_THEME_SILVER, L"2. Windows XP Silver");
+    InsertMenuW(hThemeMenu, 2, MF_BYPOSITION | MF_STRING | (currentTheme == XPTheme::LunaOlive ? MF_CHECKED : 0), ID_TRAY_THEME_OLIVE, L"3. Windows XP Olive Green");
     InsertMenuW(hThemeMenu, 3, MF_BYPOSITION | MF_STRING | (currentTheme == XPTheme::Royale ? MF_CHECKED : 0), ID_TRAY_THEME_ROYALE, L"4. Windows XP Royale (Energy Blue)");
     InsertMenuW(hThemeMenu, 4, MF_BYPOSITION | MF_STRING | (currentTheme == XPTheme::RoyaleBlue ? MF_CHECKED : 0), ID_TRAY_THEME_ROYALE_BLUE, L"5. Windows XP Royale Blue (Media Center)");
-    InsertMenuW(hThemeMenu, 5, MF_BYPOSITION | MF_STRING | (currentTheme == XPTheme::Zune ? MF_CHECKED : 0), ID_TRAY_THEME_ZUNE, L"6. Windows XP Zune (Pomarańczowy)");
-    InsertMenuW(hThemeMenu, 6, MF_BYPOSITION | MF_STRING | (currentTheme == XPTheme::Classic ? MF_CHECKED : 0), ID_TRAY_THEME_CLASSIC, L"7. Windows Classic (Styl Windows 2000)");
+    InsertMenuW(hThemeMenu, 5, MF_BYPOSITION | MF_STRING | (currentTheme == XPTheme::Zune ? MF_CHECKED : 0), ID_TRAY_THEME_ZUNE, L"6. Windows XP Zune");
+    InsertMenuW(hThemeMenu, 6, MF_BYPOSITION | MF_STRING | (currentTheme == XPTheme::Classic ? MF_CHECKED : 0), ID_TRAY_THEME_CLASSIC, L"7. Windows Classic (2000)");
     
-    InsertMenuW(hMenu, 2, MF_BYPOSITION | MF_POPUP, (UINT_PTR)hThemeMenu, L"Motyw graficzny");
-    InsertMenuW(hMenu, 3, MF_BYPOSITION | MF_SEPARATOR, 0, NULL);
+    InsertMenuW(hMenu, 2, MF_BYPOSITION | MF_POPUP, (UINT_PTR)hThemeMenu, LangManager::Get().GetString(StringId::ThemesMenu));
+
+    HMENU hLangMenu = CreatePopupMenu();
+    AppLanguage currentLang = LangManager::Get().GetCurrentLanguage();
+    InsertMenuW(hLangMenu, 0, MF_BYPOSITION | MF_STRING | (currentLang == AppLanguage::Polish ? MF_CHECKED : 0), ID_TRAY_LANG_PL, L"Polski (Polish)");
+    InsertMenuW(hLangMenu, 1, MF_BYPOSITION | MF_STRING | (currentLang == AppLanguage::English ? MF_CHECKED : 0), ID_TRAY_LANG_EN, L"English (Angielski)");
+
+    InsertMenuW(hMenu, 3, MF_BYPOSITION | MF_POPUP, (UINT_PTR)hLangMenu, LangManager::Get().GetString(StringId::LanguageMenu));
+    InsertMenuW(hMenu, 4, MF_BYPOSITION | MF_SEPARATOR, 0, NULL);
 
     bool xpTaskbar = TaskbarWindow::Get().IsVisible();
-    InsertMenuW(hMenu, 4, MF_BYPOSITION | MF_STRING | (xpTaskbar ? MF_CHECKED : 0), ID_TRAY_XP_TASKBAR, L"Pasek zadań Windows XP (Niebieska belka)");
-    InsertMenuW(hMenu, 5, MF_BYPOSITION | MF_SEPARATOR, 0, NULL);
+    InsertMenuW(hMenu, 5, MF_BYPOSITION | MF_STRING | (xpTaskbar ? MF_CHECKED : 0), ID_TRAY_XP_TASKBAR, LangManager::Get().GetString(StringId::XPTaskbarOption));
+    InsertMenuW(hMenu, 6, MF_BYPOSITION | MF_SEPARATOR, 0, NULL);
 
     bool autostart = IsAutostartEnabled();
-    InsertMenuW(hMenu, 6, MF_BYPOSITION | MF_STRING | (autostart ? MF_CHECKED : 0), ID_TRAY_AUTOSTART, L"Uruchamiaj ze startem systemu");
-    InsertMenuW(hMenu, 7, MF_BYPOSITION | MF_SEPARATOR, 0, NULL);
+    InsertMenuW(hMenu, 7, MF_BYPOSITION | MF_STRING | (autostart ? MF_CHECKED : 0), ID_TRAY_AUTOSTART, LangManager::Get().GetString(StringId::AutostartOption));
+    InsertMenuW(hMenu, 8, MF_BYPOSITION | MF_SEPARATOR, 0, NULL);
 
-    InsertMenuW(hMenu, 8, MF_BYPOSITION | MF_STRING, ID_TRAY_EXIT, L"🔴 Zakończ program (Przywróć pasek Windows 11)");
+    InsertMenuW(hMenu, 9, MF_BYPOSITION | MF_STRING, ID_TRAY_EXIT, LangManager::Get().GetString(StringId::ExitOption));
 
     SetForegroundWindow(hWnd);
     int cmd = TrackPopupMenu(hMenu, TPM_RETURNCMD | TPM_RIGHTBUTTON, pt.x, pt.y, 0, hWnd, NULL);
@@ -134,6 +144,14 @@ void ShowGlobalContextMenu(HWND hWnd, POINT pt) {
         StartButton::Get().UpdatePosition();
         InvalidateRect(StartMenu::Get().GetHWND(), NULL, FALSE);
         InvalidateRect(TaskbarWindow::Get().GetHWND(), NULL, FALSE);
+    };
+
+    auto updateLang = [](AppLanguage lang) {
+        LangManager::Get().SetLanguage(lang);
+        InvalidateRect(StartMenu::Get().GetHWND(), NULL, FALSE);
+        InvalidateRect(TaskbarWindow::Get().GetHWND(), NULL, FALSE);
+        InvalidateRect(StartButton::Get().GetHWND(), NULL, FALSE);
+        AllProgramsMenu::Get().HideAll();
     };
 
     if (cmd == ID_TRAY_TOGGLE) {
@@ -152,6 +170,10 @@ void ShowGlobalContextMenu(HWND hWnd, POINT pt) {
         updateTheme(XPTheme::Zune);
     } else if (cmd == ID_TRAY_THEME_CLASSIC) {
         updateTheme(XPTheme::Classic);
+    } else if (cmd == ID_TRAY_LANG_PL) {
+        updateLang(AppLanguage::Polish);
+    } else if (cmd == ID_TRAY_LANG_EN) {
+        updateLang(AppLanguage::English);
     } else if (cmd == ID_TRAY_XP_TASKBAR) {
         TaskbarWindow::Get().SetVisible(!xpTaskbar);
     } else if (cmd == ID_TRAY_AUTOSTART) {
@@ -160,6 +182,7 @@ void ShowGlobalContextMenu(HWND hWnd, POINT pt) {
         PostQuitMessage(0);
     }
 
+    DestroyMenu(hLangMenu);
     DestroyMenu(hThemeMenu);
     DestroyMenu(hMenu);
 }

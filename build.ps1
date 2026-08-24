@@ -30,6 +30,7 @@ Write-Host "[2/3] Kompilacja kodu źródłowego C++20..." -ForegroundColor Yello
 $sources = @(
     "src\main.cpp",
     "src\theme_manager.cpp",
+    "src\lang_manager.cpp",
     "src\taskbar_renderer.cpp",
     "src\taskbar_window.cpp",
     "src\taskbar_manager.cpp",

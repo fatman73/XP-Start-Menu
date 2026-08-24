@@ -3,6 +3,7 @@
 #include "start_menu.h"
 #include "theme_manager.h"
 #include "app_scanner.h"
+#include "lang_manager.h"
 #include <dwmapi.h>
 #include <shlobj.h>
 #include <filesystem>
@@ -466,11 +467,11 @@ void TaskbarWindow::OnRButtonUp(int x, int y) {
             HWND targetWnd = m_tasks[i].hWnd;
 
             HMENU hMenu = CreatePopupMenu();
-            InsertMenuW(hMenu, 0, MF_BYPOSITION | MF_STRING, 1, L"Przywróć");
-            InsertMenuW(hMenu, 1, MF_BYPOSITION | MF_STRING, 2, L"Minimalizuj");
-            InsertMenuW(hMenu, 2, MF_BYPOSITION | MF_STRING, 3, L"Maksymalizuj");
+            InsertMenuW(hMenu, 0, MF_BYPOSITION | MF_STRING, 1, LangManager::Get().GetString(StringId::Restore));
+            InsertMenuW(hMenu, 1, MF_BYPOSITION | MF_STRING, 2, LangManager::Get().GetString(StringId::Minimize));
+            InsertMenuW(hMenu, 2, MF_BYPOSITION | MF_STRING, 3, LangManager::Get().GetString(StringId::Maximize));
             InsertMenuW(hMenu, 3, MF_BYPOSITION | MF_SEPARATOR, 0, NULL);
-            InsertMenuW(hMenu, 4, MF_BYPOSITION | MF_STRING, 4, L"Zamknij (Alt+F4)");
+            InsertMenuW(hMenu, 4, MF_BYPOSITION | MF_STRING, 4, LangManager::Get().GetString(StringId::Close));
 
             SetForegroundWindow(m_hWnd);
             int cmd = TrackPopupMenu(hMenu, TPM_RETURNCMD | TPM_RIGHTBUTTON, screenPt.x, screenPt.y, 0, m_hWnd, NULL);

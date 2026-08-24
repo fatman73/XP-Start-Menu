@@ -3,6 +3,7 @@
 #include "all_programs_menu.h"
 #include "shutdown_dialog.h"
 #include "theme_manager.h"
+#include "lang_manager.h"
 #include <shellapi.h>
 #include <shlobj.h>
 #include <filesystem>
@@ -257,10 +258,9 @@ void StartMenu::OnPaint(HDC hdc) {
     float curY = (float)bodyY + 6.0f;
 
     if (m_isSearching) {
-        // Render Search Results
         Font searchHdr(&ff, 10, FontStyleBold, UnitPixel);
         SolidBrush grayText(Color(255, 100, 100, 100));
-        g.DrawString(L"Wyniki:", -1, &searchHdr, PointF(8.0f, curY), &grayText);
+        g.DrawString(LangManager::Get().GetString(StringId::SearchResults), -1, &searchHdr, PointF(8.0f, curY), &grayText);
         curY += 18.0f;
 
         for (size_t i = 0; i < m_searchResults.size(); ++i) {
@@ -292,12 +292,11 @@ void StartMenu::OnPaint(HDC hdc) {
             curY += itemH;
         }
     } else {
-        // List of Left Programs (clean XP style)
         const auto& freqApps = AppScanner::Get().GetFrequentApps();
         for (size_t i = 0; i < freqApps.size(); ++i) {
             const auto& app = freqApps[i];
             float itemH = 32.0f;
-            if (curY + itemH > (float)(bodyY + bodyH - 36)) break;
+            if (curY + itemH > (float)(bodyY + bodyH - 38)) break;
 
             int zoneIdx = (int)m_hitZones.size();
             HitZone hz = { { 3, (int)curY, m_leftPaneW - 3, (int)(curY + itemH) }, MenuItemType::LeftFrequentApp, (int)i };
@@ -317,17 +316,15 @@ void StartMenu::OnPaint(HDC hdc) {
             }
 
             RectF nameRect(34.0f, curY, (float)m_leftPaneW - 40.0f, itemH);
-            SolidBrush tBrush(isHov ? colors.leftPaneHoverText : colors.leftPaneText);
-            g.DrawString(app.name.c_str(), -1, (i < 2) ? &boldFont : &regularFont, nameRect, &textFormat, &tBrush);
+            SolidBrush nameBrush(isHov ? colors.leftPaneHoverText : colors.leftPaneText);
+            g.DrawString(app.name.c_str(), -1, &regularFont, nameRect, &textFormat, &nameBrush);
 
-            curY += itemH + 1.0f;
+            curY += itemH;
         }
     }
 
-    // "All Programs" / "Wszystkie programy" Bar at bottom of Left Pane
     float allProgY = (float)(bodyY + bodyH - 32);
 
-    // Subtle separator line above All Programs
     Pen apDivPen(colors.leftPaneDivider, 1.0f);
     g.DrawLine(&apDivPen, 7.0f, allProgY - 4.0f, (float)m_leftPaneW - 7.0f, allProgY - 4.0f);
 
@@ -344,18 +341,13 @@ void StartMenu::OnPaint(HDC hdc) {
 
     RectF apTextRect(14.0f, allProgY, (float)m_leftPaneW - 42.0f, 30.0f);
     SolidBrush apTextBrush(isApHov ? colors.leftPaneHoverText : colors.leftPaneText);
-    g.DrawString(L"All Programs", -1, &boldFont, apTextRect, &textFormat, &apTextBrush);
+    g.DrawString(LangManager::Get().GetString(StringId::AllPrograms), -1, &boldFont, apTextRect, &textFormat, &apTextBrush);
 
-    // Single Green 3D Shiny Arrow for All Programs
     ThemeManager::DrawGreenArrowButton(g, (float)m_leftPaneW - 24.0f, allProgY + 6.0f, 18.0f, isApHov);
 
-    // Vertical Divider separating Left and Right Panes
     Pen paneDivPen(colors.rightPaneDivider, 1.0f);
     g.DrawLine(&paneDivPen, (float)m_leftPaneW, (float)bodyY, (float)m_leftPaneW, (float)(bodyY + bodyH));
 
-    // ----------------------------------------------------
-    // 3. RIGHT PANE (Luna Soft Cyan-Blue background)
-    // ----------------------------------------------------
     int rightPaneW = width - m_leftPaneW;
     RectF rightRect((float)m_leftPaneW + 1.0f, (float)bodyY, (float)rightPaneW, (float)bodyH);
     SolidBrush rightBg(colors.rightPaneBg);
@@ -363,26 +355,26 @@ void StartMenu::OnPaint(HDC hdc) {
 
     struct RightMenuItem {
         MenuItemType type;
-        const wchar_t* title;
+        StringId strId;
         bool hasArrow;
         bool isBold;
         bool isDividerAfter;
     };
 
     RightMenuItem rightItems[] = {
-        { MenuItemType::RightDocuments,       L"My Documents",         false, true,  false },
-        { MenuItemType::RightRecentDocs,      L"My Recent Documents",  true,  false, false },
-        { MenuItemType::RightPictures,        L"My Pictures",          false, true,  false },
-        { MenuItemType::RightMusic,           L"My Music",             false, true,  false },
-        { MenuItemType::RightComputer,        L"My Computer",          false, true,  true  },
+        { MenuItemType::RightDocuments,       StringId::MyDocuments,     false, true,  false },
+        { MenuItemType::RightRecentDocs,      StringId::RecentDocuments, true,  false, false },
+        { MenuItemType::RightPictures,        StringId::MyPictures,      false, true,  false },
+        { MenuItemType::RightMusic,           StringId::MyMusic,         false, true,  false },
+        { MenuItemType::RightComputer,        StringId::MyComputer,      false, true,  true  },
         
-        { MenuItemType::RightControlPanel,    L"Control Panel",        false, false, false },
-        { MenuItemType::RightDefaultPrograms, L"Default Programs",     false, false, false },
-        { MenuItemType::RightPrinters,        L"Printers",             false, false, true  },
+        { MenuItemType::RightControlPanel,    StringId::ControlPanel,    false, false, false },
+        { MenuItemType::RightDefaultPrograms, StringId::DefaultPrograms, false, false, false },
+        { MenuItemType::RightPrinters,        StringId::Printers,        false, false, true  },
         
-        { MenuItemType::RightHelp,            L"Help and Support",     false, false, false },
-        { MenuItemType::RightSearch,          L"Search",               false, false, false },
-        { MenuItemType::RightRun,             L"Run...",               false, false, false }
+        { MenuItemType::RightHelp,            StringId::HelpAndSupport,  false, false, false },
+        { MenuItemType::RightSearch,          StringId::Search,          false, false, false },
+        { MenuItemType::RightRun,             StringId::Run,             false, false, false }
     };
 
     float rY = (float)bodyY + 5.0f;
@@ -399,7 +391,6 @@ void StartMenu::OnPaint(HDC hdc) {
             g.FillRectangle(&hovBrush, hovRect);
         }
 
-        // Draw Authentic XP Icon
         float iconX = (float)m_leftPaneW + 6.0f;
         float iconY = rY + 1.0f;
         float iconSize = 21.0f;
@@ -418,12 +409,10 @@ void StartMenu::OnPaint(HDC hdc) {
             case MenuItemType::RightRun:             ThemeManager::DrawRunIcon(g, iconX, iconY, iconSize); break;
         }
 
-        // Item Text
         RectF rTextRect((float)m_leftPaneW + 32.0f, rY, (float)rightPaneW - 48.0f, rItemH);
         SolidBrush rTextBrush(isHov ? colors.rightPaneHoverText : colors.rightPaneText);
-        g.DrawString(rItem.title, -1, rItem.isBold ? &boldFont : &regularFont, rTextRect, &textFormat, &rTextBrush);
+        g.DrawString(LangManager::Get().GetString(rItem.strId), -1, rItem.isBold ? &boldFont : &regularFont, rTextRect, &textFormat, &rTextBrush);
 
-        // Small triangle arrow `▶` on right
         if (rItem.hasArrow) {
             RectF arrowRect((float)width - 15.0f, rY, 12.0f, rItemH);
             SolidBrush arrowBrush(isHov ? colors.rightPaneHoverText : Color(255, 0, 19, 107));
@@ -440,20 +429,15 @@ void StartMenu::OnPaint(HDC hdc) {
         }
     }
 
-    // ----------------------------------------------------
-    // 4. FOOTER BAR (Blue gradient with Log Off & Turn Off Computer)
-    // ----------------------------------------------------
     float footY = (float)(height - m_footerH);
     RectF footRect(0, footY, (float)width, (float)m_footerH);
     LinearGradientBrush footBrush(footRect, colors.footerGradTop, colors.footerGradBottom, LinearGradientModeVertical);
     if (isTopTaskbar) {
         ThemeManager::FillBottomRoundedRect(g, footBrush, 0, footY, (float)width, (float)m_footerH, 8.0f);
     } else {
-        // Flat perpendicular bottom touching the bottom taskbar
         g.FillRectangle(&footBrush, 0.0f, footY, (float)width, (float)m_footerH);
     }
 
-    // Log Off Button (Orange Square with Key)
     float logOffW = 82.0f;
     float logOffX = (float)width - 232.0f;
     float btnY = footY + 8.0f;
@@ -471,9 +455,8 @@ void StartMenu::OnPaint(HDC hdc) {
     ThemeManager::DrawLogOffSquareIcon(g, logOffX, btnY, 22.0f);
     RectF logOffTextRect(logOffX + 25.0f, btnY, logOffW - 25.0f, btnH);
     SolidBrush whiteFootText(colors.footerText);
-    g.DrawString(L"Log Off", -1, &regularFont, logOffTextRect, &textFormat, &whiteFootText);
+    g.DrawString(LangManager::Get().GetString(StringId::LogOff), -1, &regularFont, logOffTextRect, &textFormat, &whiteFootText);
 
-    // Turn Off Computer Button (Red Square with Power)
     float turnOffW = 138.0f;
     float turnOffX = (float)width - 146.0f;
 
@@ -488,9 +471,8 @@ void StartMenu::OnPaint(HDC hdc) {
     }
     ThemeManager::DrawTurnOffSquareIcon(g, turnOffX, btnY, 22.0f);
     RectF turnOffTextRect(turnOffX + 25.0f, btnY, turnOffW - 25.0f, btnH);
-    g.DrawString(L"Turn Off Computer", -1, &regularFont, turnOffTextRect, &textFormat, &whiteFootText);
+    g.DrawString(LangManager::Get().GetString(StringId::TurnOffComputer), -1, &regularFont, turnOffTextRect, &textFormat, &whiteFootText);
 
-    // Outer Border (Rounded top when taskbar at bottom, rounded bottom when taskbar at top)
     Pen outerPen(colors.outerBorder, 1.5f);
     if (isTopTaskbar) {
         ThemeManager::DrawBottomRoundedBorder(g, outerPen, 0.5f, 0.5f, (float)width - 1.0f, (float)height - 1.0f, 8.0f);
@@ -664,7 +646,10 @@ void StartMenu::ExecuteItem(const HitZone& zone) {
         }
         case MenuItemType::FooterLogOff: {
             Hide();
-            int res = MessageBoxW(NULL, L"Czy na pewno chcesz się wylogować?", L"Wyloguj ze stanowiska", MB_YESNO | MB_ICONQUESTION);
+            int res = MessageBoxW(NULL, 
+                LangManager::Get().GetString(StringId::LogOffConfirmPrompt), 
+                LangManager::Get().GetString(StringId::LogOffConfirmTitle), 
+                MB_YESNO | MB_ICONQUESTION);
             if (res == IDYES) {
                 ExitWindowsEx(EWX_LOGOFF, 0);
             }
