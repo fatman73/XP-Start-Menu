@@ -1,0 +1,41 @@
+#pragma code_page(65001)
+#include <windows.h>
+#include "resource.h"
+
+// Manifest
+1 24 "..\\res\\app.manifest"
+
+// Start Button Images (Clean 32-bit ARGB states)
+IDB_START_BUTTON RCDATA "..\\res\\start_button_normal.png"
+IDB_START_BUTTON_HOVER RCDATA "..\\res\\start_button_hover.png"
+IDB_START_BUTTON_PRESSED RCDATA "..\\res\\start_button_pressed.png"
+
+// Version Information
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     1,0,0,0
+PRODUCTVERSION  1,0,0,0
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+FILEFLAGS       0
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041504B0" // Polish Unicode
+        BEGIN
+            VALUE "CompanyName",      "XP Retro Tools"
+            VALUE "FileDescription",  "Menu Start Windows XP dla Windows 10 i 11"
+            VALUE "FileVersion",      "1.0.0.0"
+            VALUE "InternalName",     "XPStartMenu"
+            VALUE "LegalCopyright",   "Open Source"
+            VALUE "OriginalFilename", "XPStartMenu.exe"
+            VALUE "ProductName",      "XP Start Menu"
+            VALUE "ProductVersion",   "1.0.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0415, 1200
+    END
+END
